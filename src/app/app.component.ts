@@ -41,7 +41,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 		this.canvas = new Canvas(this.fractalCanvas.nativeElement, {
 			width: width,
 			height: height,
-			backgroundColor: '#000000',
+			backgroundColor: 'black',
 			selection: false,
 			preserveObjectStacking: true,
 			isDrawingMode: true,
@@ -52,6 +52,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 		  cornerStrokeColor: 'blue',
 		  cornerColor: 'lightblue',
 		  cornerStyle: 'circle',
+		  fill: '#ffffff',
 		  padding: 10,
 		  transparentCorners: false,
 		  cornerDashArray: [2, 2],
@@ -64,12 +65,13 @@ export class AppComponent implements OnInit, AfterViewInit {
 		  left: 50,
 		  top: 30,
 		  fontSize: 24,
-		  fill: '#336699'
+		  fill: '#ffffff'
 		});
 		this.canvas.add(text1);
 		
 		this.canvas.add(text);
 		this.canvas.centerObject(text);
+		
 		this.canvas.setActiveObject(text);
 		
 		console.log(`[FractalComponent] ${JSON.stringify(this.canvas)}`)			
