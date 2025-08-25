@@ -1,0 +1,95 @@
+<!--
+
+    Copyright 2025 Erwin Müller <erwin@muellerpublic.de>
+
+    This file is part of gscalculator-frontend-fraction-angular. All rights reserved.
+
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.interscalar.gscalculator</groupId>
+		<artifactId>gscalculator-parent</artifactId>
+		<version>1.0-SNAPSHOT</version>
+	</parent>
+
+	<groupId>com.interscalar.gscalculator</groupId>
+	<artifactId>gscalculator-frontend-fraction-angular</artifactId>
+	<packaging>jar</packaging>
+	<version>1.0-SNAPSHOT</version>
+	<name>gscalculator-frontend-fraction-angular</name>
+	<url>http://maven.apache.org</url>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>com.github.eirslett</groupId>
+				<artifactId>frontend-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>install node and npm</id>
+						<goals>
+							<goal>install-node-and-npm</goal>
+						</goals>
+						<phase>generate-resources</phase>
+					</execution>
+					<execution>
+						<id>npm run build</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<configuration>
+							<arguments>run build</arguments>
+						</configuration>
+					</execution>
+				</executions>
+				<configuration>
+					<nodeVersion>v22.16.0</nodeVersion>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>com.mycila</groupId>
+				<artifactId>license-maven-plugin</artifactId>
+				<configuration>
+					<properties>
+						<owner>${license.custom.license.owner}</owner>
+						<email>${license.custom.license.email}</email>
+						<year>${globalpom.custom.year}</year>
+					</properties>
+					<mapping>
+						<Jenkinsfile>JAVADOC_STYLE</Jenkinsfile>
+						<Makefile>SCRIPT_STYLE</Makefile>
+					</mapping>
+					<licenseSets>
+						<licenseSet>
+							<header>${license.custom.license.template}</header>
+							<excludes>
+								<exclude>**/README</exclude>
+								<exclude>**/README.md</exclude>
+								<exclude>**/README.textile</exclude>
+								<exclude>**/LICENSE.txt</exclude>
+								<exclude>**/*.odg</exclude>
+								<exclude>**/.directory</exclude>
+								<exclude>src/test/resources/**</exclude>
+								<exclude>src/main/resources/**</exclude>
+								<exclude>dist/**</exclude>
+							</excludes>
+						</licenseSet>
+					</licenseSets>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+		</plugins>
+	</build>
+</project>
