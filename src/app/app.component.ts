@@ -1,12 +1,13 @@
-import { AfterViewInit, Component, effect, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NGXLogger } from 'ngx-logger';
-import { Canvas, FabricText, Rect } from 'fabric'
+import { FractalComponent } from './fractal/fractal.component';
+import { Marker } from './model/marker.model';
 
 @Component({
 	standalone: true,
     selector: 'app-root',
-    imports: [RouterOutlet],
+    imports: [RouterOutlet, FractalComponent],
     templateUrl: './app.component.html',
     styleUrl: './app.component.css'
 })
@@ -14,67 +15,233 @@ export class AppComponent implements OnInit, AfterViewInit {
 	
     title = 'fraction';
 
-	canvas?: Canvas;
-
-	@ViewChild('fractalCanvasContainer')
-	fractalCanvasContainer!: ElementRef;
-
-	@ViewChild('fractal_canvas')
-	fractalCanvas!: ElementRef;
-
+    markers = signal<Marker[]>([]);
+    
 	constructor(private log: NGXLogger
 	) {
 	}
 
 	ngOnInit() {
-		this.log.debug(`[FractalComponent] ngOnInit`)
+		this.log.debug(`[AppComponent] ngOnInit`);
 	}
 
 	ngAfterViewInit() {
-		this.log.debug(`[FractalComponent] ngAfterViewInit`)
-		
-		const width = (this.fractalCanvasContainer.nativeElement as HTMLDivElement).clientWidth;
-		const height = (this.fractalCanvasContainer.nativeElement as HTMLDivElement).clientHeight;
-
-		console.log(`[FractalComponent] fractalCanvas ${JSON.stringify(this.fractalCanvas)}`)
-		
-		this.canvas = new Canvas(this.fractalCanvas.nativeElement, {
-			width: width,
-			height: height,
-			backgroundColor: 'black',
-			selection: false,
-			preserveObjectStacking: true,
-			isDrawingMode: true,
-		});
-		const text = new FabricText('Fabric.JS', {
-			left: 0,
-			top: 0,
-		  cornerStrokeColor: 'blue',
-		  cornerColor: 'lightblue',
-		  cornerStyle: 'circle',
-		  fill: '#ffffff',
-		  padding: 10,
-		  transparentCorners: false,
-		  cornerDashArray: [2, 2],
-		  borderColor: 'orange',
-		  borderDashArray: [3, 1, 3],
-		  borderScaleFactor: 2,
-		});
-		
-		const text1 = new FabricText('Hello Fabric', {
-		  left: 50,
-		  top: 30,
-		  fontSize: 24,
-		  fill: '#ffffff'
-		});
-		this.canvas.add(text1);
-		
-		this.canvas.add(text);
-		this.canvas.centerObject(text);
-		
-		this.canvas.setActiveObject(text);
-		
-		console.log(`[FractalComponent] ${JSON.stringify(this.canvas)}`)			
+		this.log.debug(`[AppComponent] ngAfterViewInit`);
+        this.markers.set(JSON.parse(`
+            [
+              {
+                "project": "783ff32919800000",
+                "fractal": {
+                  "gauge": {
+                    "id": "ℎ",
+                    "type": "action",
+                    "symbol": "ℎ",
+                    "m": {
+                      "value": "",
+                      "unit": "J·s",
+                      "mantissa": 662606957,
+                      "order": -33,
+                      "sig": 9,
+                      "dec": -42,
+                      "unc": 2.9e-41
+                    }
+                  },
+                  "phase": "zero",
+                  "d0": {
+                    "value": 78,
+                    "logValue": 78.9810403423575,
+                    "node": true,
+                    "green": false,
+                    "gap": false,
+                    "inTolerance": true
+                  },
+                  "minValue": 1.8295978,
+                  "maxValue": 13.4925965,
+                  "lowerGreenValue": 3.01354957,
+                  "upperGreenValue": 8.19167702
+                },
+                "name": "m11a",
+                "description": null,
+                "measureString": "10",
+                "measure": {
+                  "value": "10",
+                  "unit": "J·s",
+                  "mantissa": 1,
+                  "order": 2,
+                  "sig": 1,
+                  "dec": 1,
+                  "unc": "NaN"
+                },
+                "position": 0.9905201711787512,
+                "fraction": {
+                  "values": [
+                    78,
+                    3,
+                    -3,
+                    3,
+                    -3,
+                    3,
+                    5
+                  ],
+                  "logs": [
+                    78.9810403423575,
+                    2.03865214675461,
+                    -2.0804124056118196,
+                    2.1748879739190468,
+                    -2.4239132830234333,
+                    3.471699556789735,
+                    4.239987023968143
+                  ],
+                  "max": 10
+                },
+                "phase": "zero"
+              },
+              {
+                "project": "783ff32919800000",
+                "fractal": {
+                  "gauge": {
+                    "id": "ℎ",
+                    "type": "action",
+                    "symbol": "ℎ",
+                    "m": {
+                      "value": "",
+                      "unit": "J·s",
+                      "mantissa": 662606957,
+                      "order": -33,
+                      "sig": 9,
+                      "dec": -42,
+                      "unc": 2.9e-41
+                    }
+                  },
+                  "phase": "zero",
+                  "d0": {
+                    "value": 78,
+                    "logValue": 78.9810403423575,
+                    "node": true,
+                    "green": false,
+                    "gap": false,
+                    "inTolerance": true
+                  },
+                  "minValue": 1.8295978,
+                  "maxValue": 13.4925965,
+                  "lowerGreenValue": 3.01354957,
+                  "upperGreenValue": 8.19167702
+                },
+                "name": "m2",
+                "description": null,
+                "measureString": "12",
+                "measure": {
+                  "value": "12",
+                  "unit": "J·s",
+                  "mantissa": 12,
+                  "order": 2,
+                  "sig": 2,
+                  "dec": 0,
+                  "unc": "NaN"
+                },
+                "position": 0.9378399133498334,
+                "fraction": {
+                  "values": [
+                    78,
+                    3,
+                    -3,
+                    9,
+                    3,
+                    225,
+                    -6,
+                    3,
+                    17
+                  ],
+                  "logs": [
+                    78.87567982669967,
+                    2.283939790571358,
+                    -2.793061217011119,
+                    9.664693930801084,
+                    3.0089036582440514,
+                    224.62677083728155,
+                    -5.358638069524996,
+                    3.1183640702197057,
+                    16.8970194780192
+                  ],
+                  "max": 10
+                },
+                "phase": "zero"
+              },
+              {
+                "project": "783ff32919800000",
+                "fractal": {
+                  "gauge": {
+                    "id": "ℎ",
+                    "type": "action",
+                    "symbol": "ℎ",
+                    "m": {
+                      "value": "",
+                      "unit": "J·s",
+                      "mantissa": 662606957,
+                      "order": -33,
+                      "sig": 9,
+                      "dec": -42,
+                      "unc": 2.9e-41
+                    }
+                  },
+                  "phase": "zero",
+                  "d0": {
+                    "value": 78,
+                    "logValue": 78.9810403423575,
+                    "node": true,
+                    "green": false,
+                    "gap": false,
+                    "inTolerance": true
+                  },
+                  "minValue": 1.8295978,
+                  "maxValue": 13.4925965,
+                  "lowerGreenValue": 3.01354957,
+                  "upperGreenValue": 8.19167702
+                },
+                "name": "m3aa",
+                "description": null,
+                "measureString": "5.55",
+                "measure": {
+                  "value": "5.55",
+                  "unit": "J·s",
+                  "mantissa": 555,
+                  "order": 1,
+                  "sig": 3,
+                  "dec": -2,
+                  "unc": "NaN"
+                },
+                "position": 0.5555779916487467,
+                "fraction": {
+                  "values": [
+                    78,
+                    18,
+                    -276,
+                    3,
+                    -6,
+                    3,
+                    3,
+                    -3,
+                    -9,
+                    -3
+                  ],
+                  "logs": [
+                    78.1111559832975,
+                    17.992733640323095,
+                    -275.24098571073677,
+                    2.6349965057197737,
+                    -5.47939959847214,
+                    3.8417181280121824,
+                    2.3760923442664095,
+                    -3.2056025945833286,
+                    -9.727503702242533,
+                    -2.7491269031827494
+                  ],
+                  "max": 10
+                },
+                "phase": "zero"
+              }
+            ]            
+            `));
 	}
 
 	
