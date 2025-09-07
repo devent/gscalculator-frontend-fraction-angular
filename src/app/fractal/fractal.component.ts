@@ -1,10 +1,12 @@
-import { Component, ElementRef, Input, ViewChild, input, effect, OnInit, AfterViewInit } from '@angular/core';
+import { Component, ElementRef, Input, ViewChild, input, effect, OnInit, AfterViewInit, EventEmitter } from '@angular/core';
 import { Canvas, FabricImage, Rect } from 'fabric';
 import { NGXLogger } from 'ngx-logger';
 import { Marker } from '../model/marker.model';
 import { BinarySearchTree } from 'datastructures-js';
 import { Fractal } from '../model/fractal.model';
 import { FractalImage } from './fractal_image';
+import { CanvasPanning } from './canvas_panning';
+import { CanvasZooming } from './canvas_zooming';
 
 @Component({
 	standalone: true,
@@ -32,6 +34,12 @@ export class FractalComponent implements OnInit, AfterViewInit {
 	markersSorted: BinarySearchTree<Marker>;
     
     fractals = new Map<number, FractalImage>();
+    
+    panning!: CanvasPanning
+    
+    zooming!: CanvasZooming
+    
+    mouseUpFired = new EventEmitter();
     
 	constructor(private log: NGXLogger
 	) {
@@ -71,6 +79,8 @@ export class FractalComponent implements OnInit, AfterViewInit {
 		});
 		const rect = new Rect({x: 0, y: 0,  width: 100, height: 100, fill: 'green' });
 		this.canvas.add(rect);
+        this.panning = new CanvasPanning(this.canvas, this.mouseUpFired);
+        this.zooming = new CanvasZooming(this.canvas, 0.05, 18);
 	}
 
     insertFractions() {
