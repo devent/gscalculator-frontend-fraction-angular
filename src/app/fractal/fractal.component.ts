@@ -1,5 +1,5 @@
 import { Component, ElementRef, Input, ViewChild, input, effect, OnInit, AfterViewInit, EventEmitter } from '@angular/core';
-import { Canvas, FabricImage, Rect } from 'fabric';
+import { Canvas, FabricImage, FabricText, Group, Rect, Textbox } from 'fabric';
 import { NGXLogger } from 'ngx-logger';
 import { Marker } from '../model/marker.model';
 import { BinarySearchTree } from 'datastructures-js';
@@ -7,6 +7,7 @@ import { Fractal } from '../model/fractal.model';
 import { FractalImage } from './fractal_image';
 import { CanvasPanning } from './canvas_panning';
 import { CanvasZooming } from './canvas_zooming';
+import { FractalMarker } from './fractal_marker';
 
 @Component({
 	standalone: true,
@@ -31,32 +32,35 @@ export class FractalComponent implements OnInit, AfterViewInit {
 	
 	markers = input<Marker[]>();
 	
-	markersSorted: BinarySearchTree<Marker>;
+	markersMap = new Map<string, Marker[]>();
     
-    fractals = new Map<number, FractalImage>();
+    fractals = new Map<string, FractalImage>();
     
-    panning!: CanvasPanning
+    fractalsSorted: BinarySearchTree<FractalImage>;
     
-    zooming!: CanvasZooming
+    sceneGroup!: Group;
+    
+    panning!: CanvasPanning;
+    
+    zooming!: CanvasZooming;
     
     mouseUpFired = new EventEmitter();
     
 	constructor(private log: NGXLogger
 	) {
-		this.markersSorted = new BinarySearchTree<Marker>((a, b) => (a.measure != null && a.measure.value != null && b.measure != null && b.measure.value) ? a.measure.value - b.measure.value : 0, { key: 'position' });
+        this.fractalsSorted = new BinarySearchTree<FractalImage>((a, b) => a.min - b.min, { key: 'key' });
         effect(() => {
-            console.log(`[FractalComponent] markers signal updated ${JSON.stringify(this.markers())} canvas ${this.canvas}`);
-            this.markersSorted.clear();
+            this.markersMap.clear();
             this.fractals.clear();
             this.markers()?.forEach((m) => {
-                this.markersSorted.insert(m);
-                if (m.fractal != null && m.fractal.d0 != null && m.fractal.d0.value != null) {
-                    console.log(`[FractalComponent] set fractal ${m.fractal.d0.value} ${m.fractal}`);
-                    this.fractals.set(m.fractal.d0.value, new FractalImage(m.fractal.phase!));
-                }
+                const key = `${m.fractal!.phase}-${m.fractal!.d0!.value!}`;
+                const makersList = this.markersMap.has(key) ? this.markersMap.get(key) : new Array<Marker>();
+                const image = new FractalImage(m.fractal!.phase!, key, m.fractal!.minValue!, m.fractal!.maxValue!);
+                makersList?.push(m);
+                this.markersMap.set(key, makersList!);
+                this.fractals.set(key, image);
+                this.fractalsSorted.insert(image);
             });
-            console.log(`[FractalComponent] markersSorted ${JSON.stringify(this.markersSorted.root()?.getValue())}`);
-            console.log(`[FractalComponent] fractals ${this.fractals.size}`);
             this.insertFractions();
         });
 	}
@@ -77,18 +81,53 @@ export class FractalComponent implements OnInit, AfterViewInit {
 			preserveObjectStacking: true,
 			isDrawingMode: true,
 		});
-		const rect = new Rect({x: 0, y: 0,  width: 100, height: 100, fill: 'green' });
-		this.canvas.add(rect);
+        this.sceneGroup = new Group();
+        this.canvas.add(this.sceneGroup);
         this.panning = new CanvasPanning(this.canvas, this.mouseUpFired);
         this.zooming = new CanvasZooming(this.canvas, 0.05, 18);
 	}
 
     insertFractions() {
-        this.fractals.forEach((image, key) => {
-            image.loadImage().then((image) => {
-                console.log(`[FractalComponent] insertFractions ${image} ${key} canvas ${this.canvas} ${image}`);
-                this.canvas!.add(image!);
+        let first: FractalImage | undefined = undefined;
+        this.fractalsSorted.traverseInOrder((cb) => {
+            const fractal = cb.getValue();
+            console.log(`[FractalComponent] fractalsSorted traverseInOrder fractal: ${JSON.stringify(fractal)}`);
+            if (first == undefined) {
+                first = fractal;
+            }
+            fractal.loadImage().then((image) => {
+                console.log(`[FractalComponent] insertFractions fractal: ${JSON.stringify(fractal)} canvas: ${this.canvas} image: ${image}`);
+                const group = new Group([], { left: 0, top: 0 });
+                group.add(image!);
+                if (first !== fractal) {
+                    group.setRelativeX(1500);
+                    group.setRelativeY(50);
+                } else {
+                    group.setRelativeX(0);
+                    group.setRelativeY(0);
+                }
+                const markersList = this.markersMap.get(fractal.key);
+                markersList?.forEach((marker) => {
+                    const pos = fractal.getPosition(marker.position!);
+                    let x = pos;
+                    let y = 75;
+                    if (fractal.phase == 'zero') {
+                        x = pos;
+                        y = -75;
+                    }
+                    const text = new Textbox(`${marker.name} ${marker.measureString}`, { left: 0, top: 0, width: 200, fontSize: 20, backgroundColor: "transparent", fill: "#ffffff", textAlign: "center"});
+                    group.add(text);
+                    text.setRelativeX(x - text.width / 2);
+                    text.setRelativeY(y);
+                    console.log(`[FractalComponent] insertFractions fractal: ${fractal.key} rel-x: ${text.getRelativeX()} x: ${text.getX()} marker: ${marker.name}`);
+                    console.log(`[FractalComponent] insertFractions group x: ${group.getX()}`);
+                    const m = new FractalMarker(fractal.phase);
+                    group.add(m.group); 
+                    m.setPos(pos);
+                });
+                this.sceneGroup!.add(group);
+                this.canvas!.renderAll();
             });
-        });
+        }, () => { return false; });
     }
 }

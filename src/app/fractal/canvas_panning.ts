@@ -1,6 +1,9 @@
 import { EventEmitter } from '@angular/core';
 import { Canvas } from 'fabric';
 
+/**
+ * Adds panning to the canvas.
+ */
 export class CanvasPanning {
 
     private lastPosX = 0;
