@@ -23,7 +23,8 @@ export class FractalMarker {
         this.group = new Group([text], { width: 50 });
 	}
 
-    setPos(pos: number) {
-        this.group.setRelativeX(pos - 25);
+    setPos(x: number, y: number) {
+        this.group.setX(x - 25);
+        this.group.setY(y);
     }
 }

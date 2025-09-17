@@ -46,27 +46,43 @@ export class FractalComponent implements OnInit, AfterViewInit {
     
     mouseUpFired = new EventEmitter();
     
+    imgs = new Map<string, FabricImage>();
+    
+    imgsPreloadDone = false;
+    
 	constructor(private log: NGXLogger
 	) {
         this.fractalsSorted = new BinarySearchTree<FractalImage>((a, b) => a.min - b.min, { key: 'key' });
         effect(() => {
-            this.markersMap.clear();
-            this.fractals.clear();
-            this.markers()?.forEach((m) => {
-                const key = `${m.fractal!.phase}-${m.fractal!.d0!.value!}`;
-                const makersList = this.markersMap.has(key) ? this.markersMap.get(key) : new Array<Marker>();
-                const image = new FractalImage(m.fractal!.phase!, key, m.fractal!.minValue!, m.fractal!.maxValue!);
-                makersList?.push(m);
-                this.markersMap.set(key, makersList!);
-                this.fractals.set(key, image);
-                this.fractalsSorted.insert(image);
-            });
-            this.insertFractions();
+            this.log.trace(`[FractalComponent] signal markers updated`);
+            if (this.imgsPreloadDone) {
+                this.updateFractal(this.markers()!);
+            }
         });
 	}
 
     ngOnInit() {
         this.log.debug(`[FractalComponent] ngOnInit`);
+        var imageURLs = new Map<string, string>();  
+        imageURLs.set('ffred', "/ffred.jpg");
+        imageURLs.set('ffblue', "/ffblue.jpg");
+        this.startLoadingAllImages(imageURLs).then((imgs) => {
+            imgs.forEach((pi, name) => {
+                pi.then((i) => {
+                    this.imgs.set(name, i); 
+                    if (this.imgs.size == imageURLs.size) {
+                        this.log.trace(`[FractalComponent] done pre-load images: ${this.imgs.size}`);
+                        this.imgsPreloadDone = true;
+                        const markers = this.markers();
+                        if (markers != null) {
+                            this.updateFractal(markers);
+                        }
+                    } 
+                });
+            });
+        }, () => {
+            this.log.error(`[FractalComponent] rejected pre-load images`);
+        });
     }
 
 	ngAfterViewInit() {
@@ -87,47 +103,70 @@ export class FractalComponent implements OnInit, AfterViewInit {
         this.zooming = new CanvasZooming(this.canvas, 0.05, 18);
 	}
 
+    updateFractal(markers: Marker[]) {
+        this.log.debug(`[FractalComponent] updateFractal`)
+        this.markersMap.clear();
+        this.fractals.clear();
+        markers.forEach((m) => {
+            const key = `${m.fractal!.phase}-${m.fractal!.d0!.value!}`;
+            const makersList = this.markersMap.has(key) ? this.markersMap.get(key) : new Array<Marker>();
+            const image = new FractalImage(this.imgs, m.fractal!.phase!, key, m.fractal!.minValue!, m.fractal!.maxValue!);
+            makersList?.push(m);
+            this.markersMap.set(key, makersList!);
+            this.fractals.set(key, image);
+            this.fractalsSorted.insert(image);
+        });
+        this.insertFractions();
+    }
+    
     insertFractions() {
-        let first: FractalImage | undefined = undefined;
+        let foffx = 0;
+        let foffy = 0;
         this.fractalsSorted.traverseInOrder((cb) => {
             const fractal = cb.getValue();
-            console.log(`[FractalComponent] fractalsSorted traverseInOrder fractal: ${JSON.stringify(fractal)}`);
-            if (first == undefined) {
-                first = fractal;
+            if (fractal.phase == 'threeHalf') {
+                foffy = 50;
             }
-            fractal.loadImage().then((image) => {
-                console.log(`[FractalComponent] insertFractions fractal: ${JSON.stringify(fractal)} canvas: ${this.canvas} image: ${image}`);
-                const group = new Group([], { left: 0, top: 0 });
-                group.add(image!);
-                if (first !== fractal) {
-                    group.setRelativeX(1500);
-                    group.setRelativeY(50);
-                } else {
-                    group.setRelativeX(0);
-                    group.setRelativeY(0);
-                }
-                const markersList = this.markersMap.get(fractal.key);
-                markersList?.forEach((marker) => {
-                    const pos = fractal.getPosition(marker.position!);
-                    let x = pos;
-                    let y = 75;
-                    if (fractal.phase == 'zero') {
-                        x = pos;
-                        y = -75;
-                    }
-                    const text = new Textbox(`${marker.name} ${marker.measureString}`, { left: 0, top: 0, width: 200, fontSize: 20, backgroundColor: "transparent", fill: "#ffffff", textAlign: "center"});
-                    group.add(text);
-                    text.setRelativeX(x - text.width / 2);
-                    text.setRelativeY(y);
-                    console.log(`[FractalComponent] insertFractions fractal: ${fractal.key} rel-x: ${text.getRelativeX()} x: ${text.getX()} marker: ${marker.name}`);
-                    console.log(`[FractalComponent] insertFractions group x: ${group.getX()}`);
-                    const m = new FractalMarker(fractal.phase);
-                    group.add(m.group); 
-                    m.setPos(pos);
-                });
-                this.sceneGroup!.add(group);
-                this.canvas!.renderAll();
-            });
-        }, () => { return false; });
+            this.createFraction(fractal, foffx, foffy);
+            foffx += 1500;
+       }, () => { return false; });
     }
+    
+    async createFraction(fractal: FractalImage, offx: number, offy: number) {
+        console.log(`[FractalComponent] fractalsSorted traverseInOrder fractal: ${fractal.key}`);
+        const image = fractal.image;
+        const group = new Group([], { left: 0, top: 0 });
+        this.sceneGroup!.add(group);
+        group.add(image!);
+        group.setX(offx);
+        group.setY(offy);
+        const markersList = this.markersMap.get(fractal.key);
+        markersList?.forEach((marker) => {
+            const pos = fractal.getPosition(marker.position!);
+            let x = pos;
+            let y = 75;
+            if (fractal.phase == 'zero') {
+                x = pos;
+                y = -50;
+            }
+            const text = new Textbox(`${marker.name} ${marker.measureString}`, { left: 0, top: 0, width: 200, fontSize: 20, backgroundColor: "transparent", fill: "#ffffff", textAlign: "center"});
+            group.add(text);
+            text.setX(x - text.width / 2 + offx);
+            text.setY(y + offy);
+            const m = new FractalMarker(fractal.phase);
+            group.add(m.group); 
+            m.setPos(pos, -25);
+        });
+        this.canvas!.renderAll();
+    }
+    
+    async startLoadingAllImages(imageURLs: Map<string, string>) {
+       let imgs = new Map<string, Promise<FabricImage>>();
+       imageURLs.forEach((url, name) => {
+            var img = FabricImage.fromURL(url);
+            imgs.set(name, img);
+       });
+       await Promise.all(imgs);
+       return imgs;
+    }      
 }

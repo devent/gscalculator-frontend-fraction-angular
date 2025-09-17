@@ -5,7 +5,7 @@ import { FabricImage } from 'fabric';
  */
 export class FractalImage {
 
-    public imagePath: string;
+    public image: FabricImage;
     
     public readonly WIDTH = 2000;
     
@@ -15,26 +15,20 @@ export class FractalImage {
 
     public readonly RIGHT_GREEN = 1500;
 
-	constructor(public phase: string, public key: string, public min: number, public max: number) {
+	constructor(imgs: Map<string, FabricImage>, public phase: string, public key: string, public min: number, public max: number) {
         console.log(`[FractalImage] ${phase}`);
         switch (phase) {
             case 'zero':
-                this.imagePath = '/ffred-test.jpg';
+                this.image = imgs.get('ffred')!.cloneAsImage({ left: 0, top: 0 });
             break;
             case 'threeHalf':
-                this.imagePath = '/ffblue-test.jpg';
+                this.image = imgs.get('ffblue')!.cloneAsImage({ left: 0, top: 0 });;
             break;
             default:
-                this.imagePath = '/ffred-test.jpg';
+                this.image = imgs.get('ffred')!.cloneAsImage({ left: 0, top: 0 });;
         }
+        this.image.set({ left: 0, top: 0, width: this.WIDTH, height: this.HEIGHT });
 	}
-
-    async loadImage(): Promise<void | FabricImage> {
-        const image = await FabricImage.fromURL(this.imagePath);
-        image.set({ left: 0, top: 0, width: this.WIDTH, height: this.HEIGHT });
-        console.log(`[FractalImage] FabricImage.fromURL ${image}`);
-        return image;
-    }
 
     getPosition(relative: number): number {
         return relative * this.WIDTH;
