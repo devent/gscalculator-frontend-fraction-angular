@@ -1,5 +1,5 @@
 import { Component, ElementRef, Input, ViewChild, input, effect, OnInit, AfterViewInit, EventEmitter } from '@angular/core';
-import { Canvas, FabricImage, FabricText, Group, Rect, Textbox } from 'fabric';
+import { Canvas, FabricImage, FabricText, Group, Point, Rect, Textbox } from 'fabric';
 import { NGXLogger } from 'ngx-logger';
 import { Marker } from '../model/marker.model';
 import { BinarySearchTree } from 'datastructures-js';
@@ -125,7 +125,9 @@ export class FractalComponent implements OnInit, AfterViewInit {
         this.fractalsSorted.traverseInOrder((cb) => {
             const fractal = cb.getValue();
             if (fractal.phase == 'threeHalf') {
-                foffy = 50;
+                foffy = 150;
+            } else {
+                foffy = 100;
             }
             this.createFraction(fractal, foffx, foffy);
             foffx += 1500;
@@ -145,9 +147,13 @@ export class FractalComponent implements OnInit, AfterViewInit {
             const pos = fractal.getPosition(marker.position!);
             let x = pos;
             let y = 75;
+            let mx = pos;
+            let my = 50;
             if (fractal.phase == 'zero') {
                 x = pos;
                 y = -50;
+                mx = pos;
+                my = -25;
             }
             const text = new Textbox(`${marker.name} ${marker.measureString}`, { left: 0, top: 0, width: 200, fontSize: 20, backgroundColor: "transparent", fill: "#ffffff", textAlign: "center"});
             group.add(text);
@@ -155,7 +161,7 @@ export class FractalComponent implements OnInit, AfterViewInit {
             text.setY(y + offy);
             const m = new FractalMarker(fractal.phase);
             group.add(m.group); 
-            m.setPos(pos, -25);
+            m.setPos(mx + offx, my + offy);
         });
         this.canvas!.renderAll();
     }

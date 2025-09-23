@@ -311,6 +311,73 @@ export class AppComponent implements OnInit, AfterViewInit {
               "max": 10
             },
             "phase": "threeHalf"
+          },
+          {
+            "project": "783ff32919800000",
+            "fractal": {
+              "gauge": {
+                "id": "ℎ",
+                "type": "action",
+                "symbol": "ℎ",
+                "m": {
+                  "value": "",
+                  "unit": "J·s",
+                  "mantissa": 662606957,
+                  "order": -33,
+                  "sig": 9,
+                  "dec": -42,
+                  "unc": 2.9e-41
+                }
+              },
+              "phase": "zero",
+              "d0": {
+                "value": 81,
+                "logValue": 81,
+                "node": true,
+                "green": false,
+                "gap": false,
+                "inTolerance": true
+              },
+              "minValue": 36.7484541,
+              "maxValue": 271.006044,
+              "lowerGreenValue": 60.5287611,
+              "upperGreenValue": 164.534231
+            },
+            "name": "m5",
+            "description": null,
+            "measureString": "75",
+            "measure": {
+              "value": "75",
+              "unit": "J·s",
+              "mantissa": 75,
+              "order": 2,
+              "sig": 2,
+              "dec": 0,
+              "unc": "NaN"
+            },
+            "position": 0.3428942172979603,
+            "fraction": {
+              "values": [
+                81,
+                -6,
+                -6,
+                3,
+                3,
+                -3,
+                -5
+              ],
+              "logs": [
+                80.68578843459592,
+                -6.365138079586533,
+                -5.4773799606568465,
+                3.8268720091821726,
+                2.4187540245534773,
+                -3.4408840396074436,
+                -4.536340217216231
+              ],
+              "max": 10
+            },
+            "phase": "zero"
           }
         ]`));
 	}
