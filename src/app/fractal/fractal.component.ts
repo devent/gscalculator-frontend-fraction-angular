@@ -155,7 +155,8 @@ export class FractalComponent implements OnInit, AfterViewInit {
                 mx = pos;
                 my = -25;
             }
-            const text = new Textbox(`${marker.name} ${marker.measureString}`, { left: 0, top: 0, width: 200, fontSize: 20, backgroundColor: "transparent", fill: "#ffffff", textAlign: "center"});
+            const text = new Textbox(`${marker.name} ${marker.measureString}`, { 
+                left: 0, top: 0, width: 200, fontSize: 20, backgroundColor: "#ff2020 ", fill: "#ffffff", textAlign: "center"});
             group.add(text);
             text.setX(x - text.width / 2 + offx);
             text.setY(y + offy);
