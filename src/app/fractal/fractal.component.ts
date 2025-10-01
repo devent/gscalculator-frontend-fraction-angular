@@ -49,7 +49,9 @@ export class FractalComponent implements OnInit, AfterViewInit {
     imgs = new Map<string, FabricImage>();
     
     imgsPreloadDone = false;
-    
+
+    markersFormat = new Intl.NumberFormat(undefined, {minimumFractionDigits: 2});
+        
 	constructor(private log: NGXLogger
 	) {
         this.fractalsSorted = new BinarySearchTree<FractalImage>((a, b) => a.min - b.min, { key: 'key' });
@@ -93,7 +95,6 @@ export class FractalComponent implements OnInit, AfterViewInit {
 			width: width,
 			height: height,
 			backgroundColor: 'black',
-			selection: false,
 			preserveObjectStacking: true,
 			isDrawingMode: true,
 		});
@@ -154,14 +155,19 @@ export class FractalComponent implements OnInit, AfterViewInit {
                 y = -50;
                 mx = pos;
                 my = -25;
+                this.insertValuesTextZero(group, `${this.markersFormat.format(marker.fractal?.minValue!)}`, 0, y - 25, offx, offy);
+                this.insertValuesTextZero(group, `${this.markersFormat.format(marker.fractal?.maxValue!)}`, fractal.WIDTH, y - 25, offx, offy);
+            } else {
+                x = pos;
+                y = 75;
+                mx = pos;
+                my = 50;
+                this.insertValuesTextHalf(group, `${this.markersFormat.format(marker.fractal?.minValue!)}`, 0, y + 25, offx, offy);
+                this.insertValuesTextHalf(group, `${this.markersFormat.format(marker.fractal?.maxValue!)}`, fractal.WIDTH, y + 25, offx, offy);
             }
-            const text = new Textbox(`${marker.name} ${marker.measureString}`, { 
-                left: 0, top: 0, width: 200, fontSize: 20, backgroundColor: "#ff2020 ", fill: "#ffffff", textAlign: "center"});
-            group.add(text);
-            text.setX(x - text.width / 2 + offx);
-            text.setY(y + offy);
+            this.insertMarkerText(group, `${marker.name} ${marker.measureString}`, x, y, offx, offy);
             const m = new FractalMarker(fractal.phase);
-            group.add(m.group); 
+            group.add(m.group);
             m.setPos(mx + offx, my + offy);
         });
         this.canvas!.renderAll();
@@ -175,5 +181,39 @@ export class FractalComponent implements OnInit, AfterViewInit {
        });
        await Promise.all(imgs);
        return imgs;
+    }
+    
+    insertMarkerText(group: Group, text: string, x: number, y: number, offx: number, offy: number): Textbox {
+        const box = new Textbox(text, { 
+            left: 0, top: 0, width: 200, fontSize: 20, 
+            backgroundColor: 'transparent', fill: 'white', textAlign: "center", 
+            borderColor: 'white', hasBorders: true, fontWeight: 'bold',
+            lockScalingX: true, lockScalingY: true, lockRotation: true, lockMovementX: true, lockMovementY: true});
+        group.add(box);
+        box.setX(x - box.width / 2 + offx);
+        box.setY(y + offy);
+        return box;
+    }      
+
+    insertValuesTextZero(group: Group, text: string, x: number, y: number, offx: number, offy: number): Textbox {
+        const box = new Textbox(text, { 
+            left: 0, top: 0, width: 200, fontSize: 20,
+            backgroundColor: 'transparent', fill: 'hsl(0, 100%, 80%)', textAlign: "center", fontWeight: 'normal',
+            lockScalingX: true, lockScalingY: true, lockRotation: true, lockMovementX: true, lockMovementY: true});
+        group.add(box);
+        box.setX(x - box.width / 2 + offx);
+        box.setY(y + offy);
+        return box;
+    }      
+
+    insertValuesTextHalf(group: Group, text: string, x: number, y: number, offx: number, offy: number): Textbox {
+        const box = new Textbox(text, { 
+            left: 0, top: 0, width: 200, fontSize: 20,
+            backgroundColor: 'transparent', fill: 'hsl(210, 80%, 60%)', textAlign: "center", fontWeight: 'normal',
+            lockScalingX: true, lockScalingY: true, lockRotation: true, lockMovementX: true, lockMovementY: true});
+        group.add(box);
+        box.setX(x - box.width / 2 + offx);
+        box.setY(y + offy);
+        return box;
     }      
 }

@@ -1,4 +1,4 @@
-import { FabricText, Group, Point } from 'fabric';
+import { FabricText, Group } from 'fabric';
 
 /**
  * Creates a marker.
@@ -20,7 +20,13 @@ export class FractalMarker {
                 angle = 270;
         }
         const text = new FabricText('<', { left: 0, top: 50, width: 50, fontSize: 40, angle: angle, backgroundColor: "transparent", fill: "#ffffff", textAlign: "center"});
-        this.group = new Group([text], { width: 50 });
+        this.group = new Group([text], { width: 50, backgroundColor: 'rgba(0, 0, 0, 0)' });
+        this.group.on('mousedown', (e) => { 
+            console.log(`group ${e.target}`);
+        });
+        text.on('mousedown', (e) => { 
+            console.log(`text ${e.target}`);
+        });
 	}
 
     setPos(x: number, y: number) {
