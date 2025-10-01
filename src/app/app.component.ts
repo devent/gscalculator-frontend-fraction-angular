@@ -378,6 +378,63 @@ export class AppComponent implements OnInit, AfterViewInit {
               "max": 10
             },
             "phase": "zero"
+          },
+          {
+            "project": "783ff32919800000",
+            "fractal": {
+              "gauge": {
+                "id": "ℎ",
+                "type": "action",
+                "symbol": "ℎ",
+                "m": {
+                  "value": "",
+                  "unit": "J·s",
+                  "mantissa": 662606957,
+                  "order": -33,
+                  "sig": 9,
+                  "dec": -42,
+                  "unc": 2.9e-41
+                }
+              },
+              "phase": "zero",
+              "d0": {
+                "value": 84,
+                "logValue": 84,
+                "node": true,
+                "green": false,
+                "gap": false,
+                "inTolerance": true
+              },
+              "minValue": 738.112431,
+              "maxValue": 5443.30191,
+              "lowerGreenValue": 1215.75267,
+              "upperGreenValue": 3304.75838
+            },
+            "name": "m6",
+            "description": null,
+            "measureString": "1000",
+            "measure": {
+              "value": "1000",
+              "unit": "J·s",
+              "mantissa": 1,
+              "order": 4,
+              "sig": 1,
+              "dec": 3,
+              "unc": "NaN"
+            },
+            "position": 0.2931052641727945,
+            "fraction": {
+              "values": [
+                84,
+                -5
+              ],
+              "logs": [
+                83.58621052834559,
+                -4.833375755075666
+              ],
+              "max": 10
+            },
+            "phase": "zero"
           }
         ]`));
 	}
